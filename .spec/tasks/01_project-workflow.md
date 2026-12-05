@@ -12,7 +12,7 @@
 
 ## AC
 
-- [ ] 记录所用 JDK、SDK 与构建结果；产出调试 APK 或记录实际缺失依赖。
-- [ ] 按 README 可构建、准备模型、执行离线验收并找到协作规则。
-- [ ] 忽略本机配置及模型二进制原件，示例提交符合 Conventional Commits，README 说明 PR 流程。
-- [ ] 工作流可在 GitHub 上执行并显示通过或失败。
+- [x] 记录所用 JDK、SDK 与构建结果；产出调试 APK 或记录实际缺失依赖。
+- [x] 按 README 可构建、准备模型、执行离线验收并找到协作规则。
+- [x] 忽略本机配置及模型二进制原件，示例提交符合 Conventional Commits，README 说明 PR 流程。
+- [x] 工作流可在 GitHub 上执行并显示通过或失败。
