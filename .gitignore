@@ -1,0 +1,24 @@
+*.iml
+.gradle
+/local.properties
+/.idea/
+.DS_Store
+build/
+/captures
+.externalNativeBuild
+.cxx
+
+# Keep raw model weights and local signing keys out of Git.
+*.bin
+*.ggml
+*.gguf
+*.onnx
+*.onnx.data
+*.ort
+*.tflite
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.jks
+*.keystore
