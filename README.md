@@ -2,7 +2,7 @@
 
 [English](README.en.md)
 
-Hushtape 是面向长时间课堂和会议的 Android 本地录音项目。项目计划先保存原音，再提供离线转写、说话人区分、字幕回放和导出。当前处于构建基线阶段，功能和验收进度见 [规格](.spec/SPEC.md)与[任务清单](.spec/TASKS.md)。
+Hushtape 是面向长时间课堂和会议的 Android 本地录音项目。它先保存原音，再提供离线转写、说话人区分、字幕回放和导出能力。开发与验收进度见 [规格](.spec/SPEC.md)和[任务清单](.spec/TASKS.md)。
 
 ## 构建
 
@@ -24,8 +24,9 @@ Hushtape 是面向长时间课堂和会议的 Android 本地录音项目。项�
 
 ## 模型准备与离线验收
 
-- 构建基线不需要模型。做选型时，按[任务 05](.spec/tasks/05_offline-models.md)在 ARM64 真机上使用同一中文样本对比 Whisper.cpp 多语言量化 base 和 small，并验证 sherpa-onnx 说话人区分。将候选权重留在本地，记录版本、来源、校验值和许可。默认模型选定后，由任务 05 确定随包获取和打包方式。
-- 随包模型和转写接通后，在真机全新安装 APK，首次启动前开启飞行模式并确认 Wi-Fi 关闭。录制两人交替说话的中文样本，保存并回放，触发转写，检查字幕时间戳、原语言和说话人标签。
+- 普通调试构建可直接运行。制作 ARM64 离线包时，另安装 Python 3.12+、CMake、Ninja 和 Android NDK r28c。运行 `python tools/prepare_offline_models.py --ndk <NDK目录>`，再运行 `:app:assembleDebug` 或 `:app:assembleRelease`。脚本校验下载并生成 `.gradle/offline-bundle`，发布构建会检查模型、许可和原生库是否齐备。
+- 随包默认使用多语言 Whisper `base-q5_1`，设置可下载并启用 `small-q5_1`。说话人区分使用 sherpa-onnx 和随包的两份 ONNX 模型。[真机测量和模型来源](.spec/tasks/05_offline-models.md)。
+- 要复现离线推理，安装 FFmpeg 后运行 `python tools/create_offline_test_sample.py`。给准备脚本加上 `--sample .gradle/model-lab/sample.pcm`，再用 `-PmodelCheck=true` 构建 `:app:assembleDebug` 和 `:app:assembleDebugAndroidTest`。在 ARM64 设备开启飞行模式并关闭 Wi‑Fi，安装两个 APK，通过 `adb shell am instrument -w -e class 'com.example.hushtape.offline.OfflineModelsDeviceTest#bundledModelsResolveAndRunWithRadiosOff' com.example.hushtape.modelcheck.test/androidx.test.runner.AndroidJUnitRunner` 运行。
 - 完整长录音验收见[任务 10](.spec/tasks/10_device-acceptance.md)。记录机型和系统版本，锁屏录制 60 分钟，从通知结束，抽查原音开头、中间和末尾，再检查离线转写的跨段时间轴。
 
 ## 协作

@@ -2,7 +2,7 @@
 
 [简体中文](README.md)
 
-Hushtape is a local Android recorder project for long classes and meetings. It is designed to save the original audio first, then offer offline transcription, speaker diarization, transcript playback, and export. The project is at the build baseline stage. See the [specification](.spec/SPEC.md) and [task list](.spec/TASKS.md) for feature and acceptance status.
+Hushtape is a local Android recorder project for long classes and meetings. It saves the original audio first and is being developed to support offline transcription, speaker diarization, transcript playback, and export. See the [specification](.spec/SPEC.md) and [task list](.spec/TASKS.md) for feature and acceptance status.
 
 ## Build
 
@@ -24,8 +24,9 @@ The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. Open `app/build
 
 ## Model preparation and offline acceptance
 
-- The build baseline requires no models. For model evaluation, follow [task 05](.spec/tasks/05_offline-models.md) on a physical ARM64 device. Use the same Mandarin sample to compare the quantized multilingual Whisper.cpp base and small models, and evaluate sherpa-onnx speaker diarization. Keep candidate weights local and record their versions, sources, checksums, and licenses. Task 05 will define how to obtain and bundle the selected models.
-- Once the bundled models and transcription are available, install the APK on a physical device. Enable airplane mode and verify Wi-Fi is off before the first launch. Record a Mandarin sample with two alternating speakers, save and play it, then transcribe it and check the timestamps, original language, and speaker labels.
+- For an ARM64 offline build, install Python 3.12+, CMake, Ninja, and Android NDK r28c. Run `python tools/prepare_offline_models.py --ndk <NDK-directory>` before `:app:assembleDebug` or `:app:assembleRelease`. The script verifies the inputs and generates `.gradle/offline-bundle`. Release builds require the models, license notices, and native libraries.
+- The bundle includes multilingual Whisper `base-q5_1` and the sherpa-onnx speaker models. Settings can download and activate `small-q5_1`. See the [device measurements and model sources](.spec/tasks/05_offline-models.md).
+- To run the offline device test, install FFmpeg and run `python tools/create_offline_test_sample.py`. Pass `--sample .gradle/model-lab/sample.pcm` to the preparation script, then build `:app:assembleDebug` and `:app:assembleDebugAndroidTest` with `-PmodelCheck=true`. Enable airplane mode and turn off Wi-Fi on a physical ARM64 device. Install both APKs and run `adb shell am instrument -w -e class 'com.example.hushtape.offline.OfflineModelsDeviceTest#bundledModelsResolveAndRunWithRadiosOff' com.example.hushtape.modelcheck.test/androidx.test.runner.AndroidJUnitRunner`.
 - Follow [task 10](.spec/tasks/10_device-acceptance.md) for the full long-recording check. Record the device model and OS version, record for 60 minutes with the screen locked, and stop from the notification. Spot-check the start, middle, and end of the audio, then verify the offline transcript timeline across segments.
 
 ## Contributing

@@ -1,0 +1,27 @@
+cmake_minimum_required(VERSION 3.22)
+project(hushtape_offline LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build Whisper and GGML statically" FORCE)
+set(GGML_NATIVE OFF CACHE BOOL "Use a portable Android CPU target" FORCE)
+set(GGML_OPENMP OFF CACHE BOOL "Build without OpenMP" FORCE)
+set(WHISPER_BUILD_TESTS OFF CACHE BOOL "Build only the Whisper library" FORCE)
+set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "Build only the Whisper library" FORCE)
+add_subdirectory("${WHISPER_SOURCE}" whisper)
+
+add_library(sherpa_c SHARED IMPORTED)
+set_target_properties(sherpa_c PROPERTIES IMPORTED_LOCATION "${SHERPA_LIBRARY_DIR}/libsherpa-onnx-c-api.so")
+add_library(onnx_runtime SHARED IMPORTED)
+set_target_properties(onnx_runtime PROPERTIES IMPORTED_LOCATION "${SHERPA_LIBRARY_DIR}/libonnxruntime.so")
+
+add_library(hushtape_offline SHARED offline_engine.cpp)
+target_include_directories(hushtape_offline PRIVATE "${SHERPA_INCLUDE_DIR}")
+target_link_libraries(hushtape_offline PRIVATE whisper sherpa_c onnx_runtime log)
+
+if(HUSHTAPE_BUILD_MODEL_PROBE)
+    add_executable(hushtape_model_probe offline_engine.cpp)
+    target_compile_definitions(hushtape_model_probe PRIVATE HUSHTAPE_MODEL_PROBE)
+    target_include_directories(hushtape_model_probe PRIVATE "${SHERPA_INCLUDE_DIR}")
+    target_link_libraries(hushtape_model_probe PRIVATE whisper sherpa_c onnx_runtime log)
+endif()
