@@ -4,6 +4,29 @@
 
 Hushtape 是面向长时间课堂和会议的 Android 本地录音项目。它先保存原音，再提供离线转写、说话人区分、字幕回放和导出能力。开发与验收进度见 [规格](.spec/SPEC.md)和[任务清单](.spec/TASKS.md)。
 
+[**下载 Android 安装包**](https://github.com/IIiiLlliI/Hushtape/releases/latest) · 适用于 Android 7.0 及以上的 ARM64 设备。安装包内置 Whisper Base，首次转写无需另外下载模型。
+
+**从调试版迁移**　正式版使用独立签名。若手机已安装同包名的调试版，请先导出录音和字幕，核对文件后再卸载。卸载会清除应用内的录音、标记和设置，导出文件目前无法导回应用。
+
+## 应用截图
+
+| 录音库 | 录音与标记 | 字幕回听 | 波形与书签 |
+| :---: | :---: | :---: | :---: |
+| ![录音库](docs/screenshots/library.png) | ![录音与标记](docs/screenshots/recording.png) | ![字幕回听](docs/screenshots/transcript.png) | ![波形与书签](docs/screenshots/playback.png) |
+
+<details>
+<summary>查看更多截图 · 搜索、转写、模型和导出</summary>
+
+| 全文搜索 | 批量转写 | 转写队列 | 重转写时阅读 |
+| :---: | :---: | :---: | :---: |
+| ![全文搜索](docs/screenshots/search.png) | ![批量转写](docs/screenshots/batch.png) | ![转写队列](docs/screenshots/queue.png) | ![重转写时阅读](docs/screenshots/retranscribe.png) |
+
+| 设置 | 离线模型 | 选择录音 | 导出格式 |
+| :---: | :---: | :---: | :---: |
+| ![设置](docs/screenshots/settings.png) | ![离线模型](docs/screenshots/models.png) | ![选择录音](docs/screenshots/selection.png) | ![导出格式](docs/screenshots/export.png) |
+
+</details>
+
 ## 项目结构
 
 改页面从 [feature/](app/src/main/java/com/example/hushtape/feature) 开始，页面入口以 `Screen.kt` 结尾。跨页面跳转由 [navigation/](app/src/main/java/com/example/hushtape/navigation) 处理。录音、转写和文件读写各自独立，公共控件放在 [ui/](app/src/main/java/com/example/hushtape/ui)。

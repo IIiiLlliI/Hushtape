@@ -4,6 +4,29 @@
 
 Hushtape records classes and meetings on Android. It saves the original audio locally and supports offline transcription, optional speaker diarization, transcript search, playback, and export. See the [specification](.spec/SPEC.md) and [task list](.spec/TASKS.md) for feature and acceptance status.
 
+[**Download the Android APK**](https://github.com/IIiiLlliI/Hushtape/releases/latest) · For ARM64 devices running Android 7.0 or later. The APK includes Whisper Base so you can transcribe offline from the first launch.
+
+**Switching from a debug build?** The release APK uses a different signing key. If a debug build with the same package name is installed, export your recordings and transcripts and verify the files before uninstalling it. Uninstalling clears local recordings, bookmarks, and settings. Exported files cannot currently be imported back into the app.
+
+## Screenshots
+
+| Library | Recording | Transcript | Playback |
+| :---: | :---: | :---: | :---: |
+| ![Library](docs/screenshots/library.png) | ![Recording](docs/screenshots/recording.png) | ![Transcript](docs/screenshots/transcript.png) | ![Playback](docs/screenshots/playback.png) |
+
+<details>
+<summary>More screenshots · Search, transcription, models and export</summary>
+
+| Search | Batch selection | Queue | Retranscription |
+| :---: | :---: | :---: | :---: |
+| ![Search](docs/screenshots/search.png) | ![Batch selection](docs/screenshots/batch.png) | ![Queue](docs/screenshots/queue.png) | ![Retranscription](docs/screenshots/retranscribe.png) |
+
+| Settings | Models | File selection | Export formats |
+| :---: | :---: | :---: | :---: |
+| ![Settings](docs/screenshots/settings.png) | ![Models](docs/screenshots/models.png) | ![File selection](docs/screenshots/selection.png) | ![Export formats](docs/screenshots/export.png) |
+
+</details>
+
 ## Build
 
 1. Install JDK 25, Android SDK Platform 37.0, and Build-Tools 36.0.0. Set `JAVA_HOME` to JDK 25 or select it as the Gradle JDK in Android Studio. Install the SDK packages through SDK Manager or run `sdkmanager --install 'platforms;android-37.0' 'build-tools;36.0.0'`.

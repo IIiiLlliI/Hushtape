@@ -25,3 +25,6 @@ build/
 *.ckpt
 *.jks
 *.keystore
+*.p12
+*.apk
+*.idsig
