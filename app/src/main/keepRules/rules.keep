@@ -1,3 +1,5 @@
+# 构建工具保留规则文件。具体规则仅在对应 Android 构建管线消费时生效。
+
 # Add project specific R8 rules here.
 # AGP will combine all keep rule files in src/main/keepRules to pass to R8
 #

@@ -1,5 +1,8 @@
+__pycache__/
+*.pyc
 *.iml
 .gradle
+.kotlin/
 /local.properties
 /.idea/
 .DS_Store
@@ -22,3 +25,6 @@ build/
 *.ckpt
 *.jks
 *.keystore
+*.p12
+*.apk
+*.idsig

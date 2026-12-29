@@ -1,0 +1,543 @@
+{
+  "version": 1,
+  "units": "figma-px",
+  "screens": [
+    {
+      "id": "69:7157",
+      "name": "ModelToast · 暂不可删除模型",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "组件与样式 · Hushtape",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/69-7157.json"
+    },
+    {
+      "id": "13:12",
+      "name": "H · 录音首页",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "01  核心页面 · 高频路径",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/13-12.json"
+    },
+    {
+      "id": "13:106",
+      "name": "R · 正在录音",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "01  核心页面 · 高频路径",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/13-106.json"
+    },
+    {
+      "id": "13:219",
+      "name": "A · 音频详情与回放",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "01  核心页面 · 高频路径",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/13-219.json"
+    },
+    {
+      "id": "13:358",
+      "name": "T · 文本与跟随播放",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "01  核心页面 · 高频路径",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/13-358.json"
+    },
+    {
+      "id": "13:500",
+      "name": "Q · 转写任务与队列",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "01  核心页面 · 高频路径",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/13-500.json"
+    },
+    {
+      "id": "13:586",
+      "name": "S · 显示、通知与转写偏好",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "01  核心页面 · 高频路径",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/13-586.json"
+    },
+    {
+      "id": "20:2725",
+      "name": "QT · 空转写队列",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "01  核心页面 · 高频路径",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/20-2725.json"
+    },
+    {
+      "id": "18:1749",
+      "name": "SPEED · 播放倍速",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "01  核心页面 · 高频路径",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/18-1749.json"
+    },
+    {
+      "id": "14:268",
+      "name": "RG · 首次录音与自动转写",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "02  录音 · 启动、暂停与保存",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/14-268.json"
+    },
+    {
+      "id": "14:392",
+      "name": "RP · 录音暂停",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "02  录音 · 启动、暂停与保存",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/14-392.json"
+    },
+    {
+      "id": "14:505",
+      "name": "HR · 录音中返回首页",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "02  录音 · 启动、暂停与保存",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/14-505.json"
+    },
+    {
+      "id": "14:627",
+      "name": "HS · 保存成功",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "02  录音 · 启动、暂停与保存",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/14-627.json"
+    },
+    {
+      "id": "69:7162",
+      "name": "HRP · 暂停后返回首页",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "02  录音 · 启动、暂停与保存",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/69-7162.json"
+    },
+    {
+      "id": "41:2915",
+      "name": "RecordingMarked · 录音中已有标记",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "02  录音 · 启动、暂停与保存",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/41-2915.json"
+    },
+    {
+      "id": "41:3605",
+      "name": "RenameFile · 重命名录音文件",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "02  录音 · 启动、暂停与保存",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/41-3605.json"
+    },
+    {
+      "id": "41:3665",
+      "name": "RenameMarker · 重命名时间标记",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "02  录音 · 启动、暂停与保存",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/41-3665.json"
+    },
+    {
+      "id": "14:828",
+      "name": "HC · 筛选课堂",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "03  录音库 · 分类与批量选择",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/14-828.json"
+    },
+    {
+      "id": "14:903",
+      "name": "HU · 未分类为空",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "03  录音库 · 分类与批量选择",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/14-903.json"
+    },
+    {
+      "id": "14:1119",
+      "name": "HP · 多选导出",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "03  录音库 · 分类与批量选择",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/14-1119.json"
+    },
+    {
+      "id": "15:681",
+      "name": "X · 全库搜索入口",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "04  搜索 · 标题、字幕与时间定位",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/15-681.json"
+    },
+    {
+      "id": "15:737",
+      "name": "XR · 搜索结果",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "04  搜索 · 标题、字幕与时间定位",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/15-737.json"
+    },
+    {
+      "id": "15:842",
+      "name": "TL · 定位到字幕 05:36",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "04  搜索 · 标题、字幕与时间定位",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/15-842.json"
+    },
+    {
+      "id": "15:1015",
+      "name": "XE · 搜索无匹配",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "04  搜索 · 标题、字幕与时间定位",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/15-1015.json"
+    },
+    {
+      "id": "15:1061",
+      "name": "AP · 播放中",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "05  详情 · 回放、标记与说话人",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/15-1061.json"
+    },
+    {
+      "id": "15:1200",
+      "name": "TPY · 字幕播放中",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "05  详情 · 回放、标记与说话人",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/15-1200.json"
+    },
+    {
+      "id": "15:1342",
+      "name": "TN · 转写进行中",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "05  详情 · 回放、标记与说话人",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/15-1342.json"
+    },
+    {
+      "id": "15:1388",
+      "name": "TP · 任务等待中",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "05  详情 · 回放、标记与说话人",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/15-1388.json"
+    },
+    {
+      "id": "15:1434",
+      "name": "TE · 尚无字幕",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "05  详情 · 回放、标记与说话人",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/15-1434.json"
+    },
+    {
+      "id": "18:1793",
+      "name": "QC · 取消转写任务",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "05  详情 · 回放、标记与说话人",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/18-1793.json"
+    },
+    {
+      "id": "17:1004",
+      "name": "QP · 转写已暂停",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "06  转写任务 · 排序、批量提交与结果",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/17-1004.json"
+    },
+    {
+      "id": "17:1379",
+      "name": "BZ · 已加入转写队列",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "06  转写任务 · 排序、批量提交与结果",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/17-1379.json"
+    },
+    {
+      "id": "17:1472",
+      "name": "ML · 离线模型列表",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "07  设置 · 离线模型与状态",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/17-1472.json"
+    },
+    {
+      "id": "17:1540",
+      "name": "MD · 已下载模型详情",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "07  设置 · 离线模型与状态",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/17-1540.json"
+    },
+    {
+      "id": "17:1593",
+      "name": "MDL · 未下载模型详情",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "07  设置 · 离线模型与状态",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/17-1593.json"
+    },
+    {
+      "id": "17:1758",
+      "name": "MS · 切换 Small",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "07  设置 · 离线模型与状态",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/17-1758.json"
+    },
+    {
+      "id": "19:2700",
+      "name": "SA · 自动转写已开启",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "07  设置 · 离线模型与状态",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/19-2700.json"
+    },
+    {
+      "id": "19:2804",
+      "name": "SV · 语音活动检测已关闭",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "07  设置 · 离线模型与状态",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/19-2804.json"
+    },
+    {
+      "id": "19:2908",
+      "name": "SS · 说话人识别已关闭",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "07  设置 · 离线模型与状态",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/19-2908.json"
+    },
+    {
+      "id": "19:3125",
+      "name": "MDX · 删除本地模型",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "07  设置 · 离线模型与状态",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/19-3125.json"
+    },
+    {
+      "id": "17:1879",
+      "name": "E · 单条录音导出",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "08  导出 · 选择录音与格式",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/17-1879.json"
+    },
+    {
+      "id": "61:6271",
+      "name": "导出提示 · Toast",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "08  导出 · 选择录音与格式",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/61-6271.json"
+    },
+    {
+      "id": "19:3169",
+      "name": "HPA · 全选录音",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "08  导出 · 选择录音与格式",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/19-3169.json"
+    },
+    {
+      "id": "19:3241",
+      "name": "HP0 · 未开始选择",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "08  导出 · 选择录音与格式",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/19-3241.json"
+    },
+    {
+      "id": "18:1588",
+      "name": "DM · 录音详情操作",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "09  录音操作 · 菜单与弹窗",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/18-1588.json"
+    },
+    {
+      "id": "18:1656",
+      "name": "DD · 删除录音确认",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "09  录音操作 · 菜单与弹窗",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/18-1656.json"
+    },
+    {
+      "id": "18:1781",
+      "name": "RT · 重新转写确认",
+      "page": "噤声 Hushtape · Android 原型",
+      "section": "09  录音操作 · 菜单与弹窗",
+      "size": [
+        390,
+        844
+      ],
+      "file": "screens/18-1781.json"
+    }
+  ],
+  "tokens": "tokens.json",
+  "assets": "assets.json",
+  "entryPoints": [
+    {
+      "nodeId": "13:12",
+      "name": "噤声 · 主原型"
+    },
+    {
+      "nodeId": "13:500",
+      "name": "转写任务与批量提交"
+    },
+    {
+      "nodeId": "15:681",
+      "name": "全库搜索"
+    },
+    {
+      "nodeId": "13:106",
+      "name": "正在录音 · 文件与时间标记"
+    }
+  ]
+}
