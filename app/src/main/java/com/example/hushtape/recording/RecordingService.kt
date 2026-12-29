@@ -1,3 +1,6 @@
+// 麦克风前台服务，持有 MediaRecorder 与草稿文件。系统回调进入主线程后，将具体录制操作交给 RecordingRuntime 的 worker。
+// 通知、页面和中断监测共享会话状态；先停录并检查草稿可播放，再向历史与转写队列交付已保存的录音 ID。
+
 package com.example.hushtape.recording
 
 import android.Manifest
@@ -22,26 +25,41 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
-import androidx.core.net.toUri
 import com.example.hushtape.MainActivity
 import com.example.hushtape.R
 import com.example.hushtape.offline.TranscriptionQueue
+import com.example.hushtape.recording.notification.loadRecordingNotice
+import com.example.hushtape.recording.notification.recordingNoticePreferences
+import com.example.hushtape.recording.session.RecordingClock
+import com.example.hushtape.recording.session.RecordingPhase
+import com.example.hushtape.recording.session.RecordingRuntime
+import com.example.hushtape.recording.session.RecordingRuntime.worker
+import com.example.hushtape.recording.session.RecordingState
+import com.example.hushtape.recording.storage.RecordingNotice
+import com.example.hushtape.recording.storage.RecordingStore
+import com.example.hushtape.recording.storage.SavedRecording
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.Executor
 
+/**
+ * 麦克风前台服务。系统回调接收命令，RecordingRuntime 的工作线程独占录音器。
+ *
+ * onStartCommand 负责系统前台要求与命令分发。Session 将设备实例绑定到唯一草稿，
+ * 环境监控、用户结束和设备异常共用收尾路径。状态发布后再释放转写队列的麦克风预留。
+ */
 class RecordingService : Service() {
+    /** 单次录音的会话标识、草稿文件和录音器，暂停与恢复沿用同一会话。 */
     private class Session(val id: String, val draft: File, val recorder: MediaRecorder)
     private enum class StopReason { USER, INTERRUPTED, LOW_SPACE, STORAGE_FAILURE }
 
     private val main = Handler(Looper.getMainLooper())
-    private val worker get() = RecordingRuntime.worker
     private val store by lazy { RecordingRuntime.store(this) }
     private val audioManager by lazy { getSystemService(AudioManager::class.java) }
     private val notifications by lazy { getSystemService(NotificationManager::class.java) }
     private var foreground = false
 
-    // These fields and the recorder are confined to the worker.
+    // 会话字段和录音器仅由工作线程读写。
     private var session: Session? = null
     private var handledStartId = 0
     private var reservation: String? = null
@@ -49,9 +67,12 @@ class RecordingService : Service() {
     private val checkEnvironment = Runnable { checkEnvironment() }
     private val sampleWaveform = Runnable { sampleWaveform() }
     private val appearancePreferences by lazy { recordingNoticePreferences(this) }
-    private val appearanceListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
-        worker.post { if (foreground && session != null) updateNotification() }
-    }
+    private val appearanceListener =
+        android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+            worker.post { if (foreground && session != null) updateNotification() }
+        }
+
+    // region 服务生命周期与命令处理
 
     override fun onCreate() {
         super.onCreate()
@@ -60,34 +81,46 @@ class RecordingService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    /** 处理启动及通知控制命令。启动请求需要及时进入前台，设备操作排入工作线程。 */
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val action = intent?.action
         val sessionId = intent?.getStringExtra(EXTRA_SESSION_ID)
         RecordingRuntime.prepare(this)
         TranscriptionQueue.initialize(this)
 
+        // 系统的前台启动有时限，先显示通知，再在 worker 检查空间、打开设备和启动编码。
         if (action == ACTION_START && !foreground) {
             try {
                 createChannel()
-                val type = if (Build.VERSION.SDK_INT >= 30) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0
-                ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(RecordingState()), type)
+                val type =
+                    if (Build.VERSION.SDK_INT >= 30) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0
+                ServiceCompat.startForeground(
+                    this,
+                    NOTIFICATION_ID,
+                    notification(RecordingState()),
+                    type
+                )
                 foreground = true
             } catch (error: RuntimeException) {
                 Log.w(TAG, "Cannot start microphone foreground service", error)
-                TranscriptionQueue.finishRecording(sessionId)
                 worker.post {
                     RecordingRuntime.update {
-                        it.copy(phase = if (it.sessionId == null) RecordingPhase.IDLE else it.phase,
-                            notice = RecordingNotice.MICROPHONE_UNAVAILABLE)
+                        it.copy(
+                            phase = if (it.sessionId == null) RecordingPhase.IDLE else it.phase,
+                            notice = RecordingNotice.MICROPHONE_UNAVAILABLE
+                        )
                     }
+                    main.post { TranscriptionQueue.finishRecording(sessionId) }
                     stopWhenIdle(startId)
                 }
                 return START_NOT_STICKY
             }
         }
 
+        // 会话校验与录音操作在 worker 上串行执行；主线程只先建立系统要求的前台通知。
         worker.post {
             handledStartId = startId
+            // 按会话标识核对控制命令，防止旧通知误操作新录音。
             val current = session
             if (action == ACTION_START && current == null) {
                 reservation = sessionId
@@ -111,23 +144,29 @@ class RecordingService : Service() {
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        // Keep the foreground session alive and paused when the app task is dismissed.
-        // A force-stop/process death cannot retain a MediaRecorder instance.
-        worker.post { session?.let { current -> if (RecordingRuntime.state.value.phase == RecordingPhase.RECORDING) pause(current) } }
+        // 从最近任务移除时暂停前台会话，进程终止后无法保留录音器实例。
+        worker.post {
+            session?.let(::pause)
+        }
         super.onTaskRemoved(rootIntent)
     }
 
+    // endregion
+
+    // region 录音会话
+
+    /** 创建草稿并绑定录音器，启动成功后发布时钟和会话状态。 */
     private fun begin() {
         RecordingRuntime.update {
             it.copy(phase = RecordingPhase.STARTING, clock = RecordingClock(), notice = null)
         }
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED ||
-            isInCall()
-        ) {
+        val permission = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+        if (permission != PackageManager.PERMISSION_GRANTED || isInCall()) {
             endWithNotice(RecordingNotice.MICROPHONE_UNAVAILABLE)
             return
         }
 
+        // 预占令牌用于录音与转写互斥，真正的录音 ID 在服务里另行生成，并作为草稿文件名前缀。
         val id = RecordingStore.newSessionId()
         val draft = try {
             if (!store.hasSpace()) {
@@ -141,11 +180,13 @@ class RecordingService : Service() {
             return
         }
 
+        // 录音器加入会话前由启动流程负责释放，失败时仍需处理草稿。
         var recorder: MediaRecorder? = null
         try {
             val engine = createRecorder()
             recorder = engine
             engine.setAudioSource(MediaRecorder.AudioSource.MIC)
+            // MPEG-4 是文件容器，AAC 是内部音频编码。文件能否播放还取决于结束时容器索引能否完成。
             engine.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
             engine.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
             engine.setAudioChannels(1)
@@ -172,18 +213,33 @@ class RecordingService : Service() {
         store.remember(null)
         val clock = RecordingClock().resumeAt(SystemClock.elapsedRealtime())
         RecordingRuntime.clearLivePeaks()
-        RecordingRuntime.update { it.copy(phase = RecordingPhase.RECORDING, sessionId = id, draftTitle = null, clock = clock) }
+        RecordingRuntime.update {
+            it.copy(
+                phase = RecordingPhase.RECORDING,
+                sessionId = id,
+                draftTitle = null,
+                clock = clock
+            )
+        }
         updateNotification()
         worker.postDelayed(checkEnvironment, CHECK_INTERVAL_MILLIS)
         worker.postDelayed(sampleWaveform, 80)
     }
 
+    /**
+     * 汇总启动失败后的资源释放、状态恢复和用户提示。
+     * 服务启动和实际开麦可能分别失败。先释放已创建的 recorder，并将失败状态写出，成功记录提示后再丢弃这次草稿。
+     */
     private fun failStart(recorder: MediaRecorder?, draft: File, error: Exception) {
         Log.w(TAG, "Cannot start recording", error)
         release(recorder)
         if (endWithNotice(RecordingNotice.MICROPHONE_UNAVAILABLE)) store.discardDraft(draft)
     }
 
+    /**
+     * 暂停设备并冻结会话时钟，保留草稿供恢复使用。
+     * 调用 recorder.pause 成功后才冻结计时，已有音频保留在同一草稿里，resume 不创建新文件。
+     */
     private fun pause(current: Session) {
         if (RecordingRuntime.state.value.phase != RecordingPhase.RECORDING) return
         try {
@@ -195,10 +251,16 @@ class RecordingService : Service() {
         }
         val now = SystemClock.elapsedRealtime()
         worker.removeCallbacks(sampleWaveform)
-        RecordingRuntime.update { it.copy(phase = RecordingPhase.PAUSED, clock = it.clock.pauseAt(now)) }
+        RecordingRuntime.update {
+            it.copy(
+                phase = RecordingPhase.PAUSED,
+                clock = it.clock.pauseAt(now)
+            )
+        }
         updateNotification()
     }
 
+    /** 恢复前重新检查通话状态，避免与系统音频占用冲突。 */
     private fun resume(current: Session) {
         if (RecordingRuntime.state.value.phase != RecordingPhase.PAUSED) return
         if (isInCall()) {
@@ -213,11 +275,20 @@ class RecordingService : Service() {
             return
         }
         val now = SystemClock.elapsedRealtime()
-        RecordingRuntime.update { it.copy(phase = RecordingPhase.RECORDING, clock = it.clock.resumeAt(now)) }
+        RecordingRuntime.update {
+            it.copy(
+                phase = RecordingPhase.RECORDING,
+                clock = it.clock.resumeAt(now)
+            )
+        }
         updateNotification()
         worker.postDelayed(sampleWaveform, 80)
     }
 
+    /**
+     * 结束会话并尝试发布录音。正常停止与环境异常共用清理流程。
+     * 先把 session 摘除，避免服务销毁、麦克风监控等多个回调同时结束一份草稿。后面的落盘仍用局部 current。
+     */
     private fun finish(reason: StopReason) {
         val current = session ?: return
         session = null
@@ -225,7 +296,13 @@ class RecordingService : Service() {
         worker.removeCallbacks(sampleWaveform)
         val now = SystemClock.elapsedRealtime()
         val elapsed = RecordingRuntime.state.value.clock.elapsedAt(now)
-        RecordingRuntime.update { it.copy(phase = RecordingPhase.SAVING, clock = it.clock.pauseAt(now)) }
+        RecordingRuntime.update {
+            it.copy(
+                phase = RecordingPhase.SAVING,
+                clock = it.clock.pauseAt(now)
+            )
+        }
+        // 设备停止结果与文件发布结果分开记录，停止成功不保证草稿可播放。
         val stopped = try {
             current.recorder.stop()
             true
@@ -236,6 +313,7 @@ class RecordingService : Service() {
             release(current.recorder)
         }
 
+        // stop() 失败也尝试验证草稿。AAC 音轨有效的部分仍可发布，界面提示和原音保存结果分开决定。
         val saved = try {
             store.publish(current.draft)
         } catch (error: IOException) {
@@ -244,25 +322,21 @@ class RecordingService : Service() {
             return
         }
 
-        val notice = if (saved == null) {
-            when {
-                reason == StopReason.LOW_SPACE -> RecordingNotice.LOW_SPACE
-                reason == StopReason.STORAGE_FAILURE -> RecordingNotice.STORAGE_FAILURE
-                reason == StopReason.INTERRUPTED -> RecordingNotice.INTERRUPTED_LOST
-                elapsed < 1_000 -> RecordingNotice.TOO_SHORT
-                else -> RecordingNotice.STORAGE_FAILURE
-            }
-        } else {
-            when {
-                reason == StopReason.LOW_SPACE -> RecordingNotice.LOW_SPACE_SAVED
-                reason != StopReason.USER || !stopped -> RecordingNotice.INTERRUPTED_SAVED
-                else -> RecordingNotice.SAVED
-            }
+        // 区分「为何停止」与「实际是否有可播放文件」。来电或低空间的结束路径也能返回已保存的结果。
+        val notice = when {
+            saved != null && reason == StopReason.LOW_SPACE -> RecordingNotice.LOW_SPACE_SAVED
+            saved != null && reason == StopReason.USER && stopped -> RecordingNotice.SAVED
+            saved != null -> RecordingNotice.INTERRUPTED_SAVED
+            reason == StopReason.LOW_SPACE -> RecordingNotice.LOW_SPACE
+            reason == StopReason.INTERRUPTED -> RecordingNotice.INTERRUPTED_LOST
+            reason == StopReason.USER && elapsed < 1_000 -> RecordingNotice.TOO_SHORT
+            else -> RecordingNotice.STORAGE_FAILURE
         }
         val persisted = endWithNotice(notice, saved)
         if (saved == null && persisted) store.discardDraft(current.draft)
     }
 
+    /** 发布结束提示并解除录音对转写队列的占用。 */
     private fun endWithNotice(notice: RecordingNotice, saved: SavedRecording? = null): Boolean {
         val persisted = store.remember(notice.takeUnless { it == RecordingNotice.SAVED })
         RecordingRuntime.update {
@@ -275,12 +349,21 @@ class RecordingService : Service() {
                 recordings = if (saved == null) it.recordings else listOf(saved) + it.recordings,
             )
         }
+        // 先更新录音列表，再经主线程释放队列预占；自动转写只能引用已出现在历史中的录音。
         val released = reservation
         reservation = null
         main.post { TranscriptionQueue.finishRecording(released, saved?.id) }
         return persisted
     }
 
+    // endregion
+
+    // region 环境监测与电平采集
+
+    /**
+     * 周期检查剩余存储和系统音频环境，异常时使用统一的结束流程。
+     * 在录音还可结束时主动发现通话或存储耗尽。低空间走正常的收尾流程，留机会写完容器索引。
+     */
     private fun checkEnvironment() {
         if (session == null) return
         val reason = try {
@@ -300,9 +383,11 @@ class RecordingService : Service() {
         }
     }
 
+    /** 读取实时峰值，仅在有观察者时更新波形数据。 */
     private fun sampleWaveform() {
         val recorder = session?.recorder ?: return
         if (RecordingRuntime.state.value.phase != RecordingPhase.RECORDING) return
+        // 详情可见且有人订阅时才读取峰值；较稀疏的检查让订阅恢复后重新开始采样。
         val observed = RecordingRuntime.isWaveformObserved
         if (observed) {
             try {
@@ -319,6 +404,7 @@ class RecordingService : Service() {
         else -> false
     }
 
+    /** 监听系统录音配置变化，回调按录音器实例过滤过期事件。 */
     @androidx.annotation.RequiresApi(29)
     private fun watchMicrophone(recorder: MediaRecorder) {
         val callback = object : AudioManager.AudioRecordingCallback() {
@@ -335,14 +421,20 @@ class RecordingService : Service() {
         microphoneCallback = callback
     }
 
+    /** 监控回调没有新的启动序号，按最近处理的命令收尾，保留之后到达的服务请求。 */
     private fun finishFromMonitor(reason: StopReason) {
         finish(reason)
         stopWhenIdle(handledStartId)
     }
 
+    // endregion
+
+    // region 服务退出与通知
+
+    /** 服务空闲时按启动序号停止，避免结束刚收到的新请求。 */
     private fun stopWhenIdle(startId: Int) {
         main.post {
-            // Do not remove the foreground notification if a newer command is waiting.
+            // 新命令仍在等待时保留前台通知。
             if (stopSelfResult(startId) && foreground) {
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 foreground = false
@@ -361,25 +453,33 @@ class RecordingService : Service() {
     private fun createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
             notifications.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, getString(R.string.recording_channel), NotificationManager.IMPORTANCE_DEFAULT)
+                NotificationChannel(
+                    CHANNEL_ID,
+                    getString(R.string.recording_channel),
+                    NotificationManager.IMPORTANCE_DEFAULT
+                )
                     .apply { setSound(null, null) },
             )
         }
     }
 
+    /** 根据会话阶段生成通知内容及可用操作，显示文案来自录音通知偏好。 */
     private fun notification(state: RecordingState): Notification {
         val appearance = loadRecordingNotice(this)
-        val openApp = Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        val content = when (state.phase) {
-            RecordingPhase.RECORDING -> R.string.recording_active
-            RecordingPhase.PAUSED -> R.string.recording_paused
-            else -> R.string.recording_starting
-        }
+        val openApp =
+            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(appearance.icon.resource)
             .setContentTitle(appearance.title(this))
             .setContentText(appearance.text(this, state.phase))
-            .setContentIntent(PendingIntent.getActivity(this, 0, openApp, PendingIntent.FLAG_IMMUTABLE))
+            .setContentIntent(
+                PendingIntent.getActivity(
+                    this,
+                    0,
+                    openApp,
+                    PendingIntent.FLAG_IMMUTABLE
+                )
+            )
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -394,8 +494,10 @@ class RecordingService : Service() {
     }
 
     @Suppress("DEPRECATION")
-    private fun createRecorder() = if (Build.VERSION.SDK_INT >= 31) MediaRecorder(this) else MediaRecorder()
+    private fun createRecorder() =
+        if (Build.VERSION.SDK_INT >= 31) MediaRecorder(this) else MediaRecorder()
 
+    /** 解绑麦克风监听器并释放设备，避免后续回调引用已结束会话。 */
     private fun release(recorder: MediaRecorder?) {
         val callback = microphoneCallback
         microphoneCallback = null
@@ -425,6 +527,9 @@ class RecordingService : Service() {
         internal const val ACTION_STOP = "com.example.hushtape.recording.STOP"
 
         internal fun command(context: Context, action: String, sessionId: String? = null) =
-            Intent(context, RecordingService::class.java).setAction(action).putExtra(EXTRA_SESSION_ID, sessionId)
+            Intent(context, RecordingService::class.java).setAction(action)
+                .putExtra(EXTRA_SESSION_ID, sessionId)
     }
+
+    // endregion
 }

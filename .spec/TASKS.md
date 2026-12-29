@@ -37,6 +37,9 @@
 
 ## 交接备忘
 
+- 2026-12-28 · 项目重构 · 页面按功能移入 `feature/`，导航改用 Navigation 3。批量转写和导出共用录音选择页。队列的状态计算、持久化和调度分开，修复录音抢占后多锁住一条等待任务的问题。已有字幕在重转写期间保持可读。
+- 本次验证包含无模型调试构建、61 项 JVM 测试、设备测试源码编译与 Lint。独立模拟器上 10 项设备测试通过。带模型的调试包按 ARM64 安装后，可在飞行模式下完成两条样音转写、关键词定位和导出。分类拖动后的落盘结果和长时间锁屏录音仍需复核。
+
 - 2026-12-05 · 01 · 更新 `README.md`、`README.en.md`、`.gitignore`、`.gitattributes` 和 `.github/workflows/android.yml`。本地使用 Temurin 25.0.3、Gradle 9.6.0、Android SDK Platform 37.0（修订 2）和 Build-Tools 36.0.0，调试构建成功并生成 `app/build/outputs/apk/debug/app-debug.apk`，1 项单测通过。GitHub `main` 的[调试构建与单测](https://github.com/IIiiLlliI/Hushtape/actions/runs/47526262703)通过。
 - 2026-12-05 · 02 · 新增 `recording/` 内的录音服务、状态、存储和页面，更新 `MainActivity.kt`、`AndroidManifest.xml`、`strings.xml` 和 `.gitignore`，补充计时和存储单测。构建、6 项单测和 Lint 通过。真机锁屏、通知结束及回放和模拟器异常路径见[验收记录](tasks/02_background-recording.md#验收记录)。
 - 2026-12-05 · 03 · 更新 `MainActivity.kt`、`recording/` 内的页面、存储、服务与状态，新增 `RecordingDetails.kt`、`RecordingPlayback.kt` 和 `SavedWaveform.kt`，更新主题和文本资源。调试构建、8 项单测及 Lint 通过，真机和模拟器结果见[验收记录](tasks/03_recording-library.md#验收记录)。

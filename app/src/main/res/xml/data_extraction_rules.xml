@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 新版 Android 区分云备份与设备迁移，两类规则均显式排除私有录音数据。 -->
+
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="root" path="." />

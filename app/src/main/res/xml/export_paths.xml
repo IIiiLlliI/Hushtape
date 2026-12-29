@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- FileProvider 可对外共享的导出缓存范围；系统临时 URI 授权绑定在此目录内。 -->
+
 <paths>
     <cache-path name="recording_exports" path="recording-exports/" />
 </paths>

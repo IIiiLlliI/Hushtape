@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 系统在启动 Activity 时使用的 XML 主题，页面进入 Compose 后使用 HushtapeTheme。 -->
+
 <resources>
 
     <style name="Theme.Hushtape" parent="android:Theme.Material.Light.NoActionBar" />

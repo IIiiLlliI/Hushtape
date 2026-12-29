@@ -2,12 +2,12 @@
 
 字幕跟随、旧结果阅读与版本切换
 
-- 状态：待接取；这是当前最明确尚未完整实施的内容区。
+- 状态为部分完成。重转写时可继续阅读，平滑跟随和新版本阅读位置仍需验证。
 - 来源：旧 UI 12、13，以及 24 中仅与版本锚点有关的部分。
 
 ## 当前代码缺口
 
-`TranscriptPage.kt` 在当前句移出可见区时直接 `scrollToItem`，高亮背景直接切换；`RecordingDetails.kt` 只有在 `job.pending != true` 时展示既有字幕，因此重转写期间仍会将旧结果替换成状态插画。磁盘上保留旧结果不等于界面能继续阅读。
+`TranscriptPage.kt` 在当前句移出可见区时直接调用 `scrollToItem`，高亮背景直接切换。已有字幕时，重转写进度和取消入口显示在正文上方。模拟器已确认转写中、暂停和取消后旧字幕仍然可见，失败路径和换版后的阅读位置仍需核对。
 
 ## 具体剩余内容
 
@@ -17,7 +17,7 @@
 
 ## 主要代码
 
-`recording/TranscriptPage.kt`、`RecordingDetails.kt`；只按需要使用已有 `offline/TranscriptDocument.kt` 等版本与时间线接口。
+`feature/detail/TranscriptPage.kt`、`feature/detail/DetailScreen.kt`、`offline/pipeline/TranscriptDocument.kt` 和 `recording/storage/RecordingStore.kt`。
 
 ## AC
 

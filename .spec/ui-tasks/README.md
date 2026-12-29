@@ -14,7 +14,7 @@
 | 待接取 | [01_scroll-and-frame-performance](<./01_scroll-and-frame-performance.md>) · 滚动与高频动效性能收口 | 未测完新包帧耗；按实机复现定位热点 |
 | 待接取 | [02_navigation-and-drag-consistency](<./02_navigation-and-drag-consistency.md>) · 页面退场、分类归位与队列拖动 | 保存／异常离页、队列抓取预览和排序替代入口 |
 | 待接取 | [03_waveform-seek-and-bookmark-polish](<./03_waveform-seek-and-bookmark-polish.md>) · 波形拖动提交与标记衔接 | 拖动预览与实际 seek 分离、跨段补算 |
-| 待接取 | [04_transcript-reading-and-version-continuity](<./04_transcript-reading-and-version-continuity.md>) · 字幕阅读与旧结果版本衔接 | 柔和跟随、重转写期间继续读旧字幕 |
+| 部分完成 | [04_transcript-reading-and-version-continuity](<./04_transcript-reading-and-version-continuity.md>) · 字幕阅读与旧结果版本衔接 | 柔和跟随、换版后保留阅读位置和失败路径验证 |
 | 待接取 | [05_accessibility-and-shared-state-finish](<./05_accessibility-and-shared-state-finish.md>) · 无障碍、减少动态效果与公共状态收口 | 手写时钟停动、焦点替代操作与资源清理 |
 
 ## 执行边界

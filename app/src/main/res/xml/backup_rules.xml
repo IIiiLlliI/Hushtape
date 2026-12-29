@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 旧版 Android 本地数据备份排除范围，与 Manifest 的禁用备份配置共同说明本地隐私边界。 -->
+
 <full-backup-content>
     <exclude domain="root" path="." />
     <exclude domain="file" path="." />
